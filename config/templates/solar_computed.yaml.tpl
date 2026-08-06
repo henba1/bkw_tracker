@@ -115,6 +115,12 @@ automation:
         value_template: >
           {{ states('sensor.${HA_ENTITY_SLUG}_solar_total_energy') not in
              ['unknown', 'unavailable', 'none', ''] }}
+      # Until the baseline is seeded it reads 0, which makes "today" equal the
+      # lifetime total — a value that is both wrong and over this helper's max,
+      # so the write would fail outright. Skip rather than persist nonsense.
+      - condition: numeric_state
+        entity_id: input_number.solar_baseline_total_kwh
+        above: 0
     action:
       - service: input_number.set_value
         target:
