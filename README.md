@@ -77,7 +77,7 @@ Authenticated **Mosquitto** broker. Acquisition is pluggable: bundled bridge or 
 
 - Interactive `./setup.sh` wizard (`stack.env` IaC)
 - `./scripts/stack.sh` — render configs, up/down, verify broker & metrics
-- Optional **watchdog cron** — restarts acquisition if MQTT goes silent during daylight
+- Optional **watchdog cron** — restarts acquisition if it stops publishing to MQTT
 - **Logger resilience** — spaced LAN wakeup probes when `logger_status=offline` (skipped 00:00–04:45 local by default)
 - `./scripts/stack.sh probe` — manual LAN reachability check
 - Docker `restart: unless-stopped` on broker and optional adapter
@@ -210,7 +210,7 @@ The bundled **deye-bridge** polls the inverter logger on your LAN (UDP **48899**
 |---|---|
 | **deye-bridge** | Scheduled LAN read → MQTT publish |
 | **logger-resilience** | Reacts to `logger_status=offline` with spaced UDP wakeup probes; restarts the bridge on success |
-| **healthcheck cron** | Daylight-only watchdog; probes LAN before restarting a silent bridge |
+| **healthcheck cron** | Restarts the bridge when it stops publishing live MQTT messages |
 
 Set `LOGGER_RESILIENCE_DAYLIGHT_ONLY=true` in `stack.env` (default) to **skip recovery between 00:00 and 04:45 local time** — when there is no PV and the logger is normally asleep. The bridge still polls on its interval; only recovery traffic is suppressed.
 

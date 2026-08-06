@@ -20,4 +20,4 @@ fi
 (crontab -l 2>/dev/null; echo "$CRON_LINE") | crontab -
 echo "Installed: ${CRON_LINE}"
 echo "Log: ${LOG_FILE}"
-echo "Restarts deye-bridge if no MQTT traffic during daylight (see scripts/healthcheck.sh)."
+echo "Restarts deye-bridge when it stops publishing live MQTT (see scripts/healthcheck.sh)."
