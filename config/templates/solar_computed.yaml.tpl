@@ -10,6 +10,9 @@ command_line:
       value_template: "{{ value | float(0) }}"
       unit_of_measurement: kWh
 
+# No `initial:` on these — setting it makes HA overwrite the stored value on every
+# start instead of restoring it, which zeroed the baseline and both last-known
+# fallbacks on each restart.
 input_number:
   solar_baseline_total_kwh:
     name: Solar baseline total kWh (03:00 snapshot)
@@ -17,7 +20,6 @@ input_number:
     max: 999999
     step: 0.001
     mode: box
-    initial: 0
     unit_of_measurement: kWh
 
   solar_today_energy_last_known:
@@ -26,7 +28,6 @@ input_number:
     max: 99
     step: 0.001
     mode: box
-    initial: 0
     unit_of_measurement: kWh
 
   solar_total_energy_last_known:
@@ -35,7 +36,6 @@ input_number:
     max: 999999
     step: 0.001
     mode: box
-    initial: 0
     unit_of_measurement: kWh
 
 template:

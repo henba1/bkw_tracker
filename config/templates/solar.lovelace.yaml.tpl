@@ -49,6 +49,19 @@ views:
           - entity: sensor.solar_total_energy_display
             name: Lifetime
 
+      # One point per day: the day's final "today" reading, i.e. that day's yield.
+      # `state` (not `change`) because the sensor resets to 0 at the 03:00 baseline.
+      - type: statistics-graph
+        title: Daily Energy (30 days)
+        entities:
+          - entity: sensor.solar_today_energy_computed
+            name: Today Energy
+        days_to_show: 30
+        period: day
+        stat_types:
+          - state
+        chart_type: line
+
       - type: history-graph
         title: AC Power — live history
         hours_to_show: 48
