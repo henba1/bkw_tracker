@@ -135,7 +135,7 @@ cmd_verify_metrics() {
     local wait_seconds="${VERIFY_METRICS_TIMEOUT:-60}"
     echo "Waiting for MQTT on ${topic} (timeout ${wait_seconds}s)..."
     local payload
-    payload="$(timeout "$wait_seconds" mosquitto_sub_cmd \
+    payload="$(MQTT_SUB_HARD_TIMEOUT="$((wait_seconds + 15))" mosquitto_sub_cmd \
         -u "$MQTT_USER" -P "$MQTT_PASSWORD" \
         -t "$topic" -C 1 -W "$wait_seconds" 2>/dev/null || true)"
     if [[ -z "$payload" ]]; then
