@@ -19,6 +19,7 @@ Commands:
   ps              docker compose ps
   logs [service]  docker compose logs -f [service]
   verify-broker   Test MQTT broker connectivity (Ctrl-C to exit)
+  reload-broker   Make Mosquitto re-read its config + password file (no restart)
   verify-metrics  Wait for one AC power message on the configured MQTT topic profile
   smoke           Run SolarmanV5 smoke read using stack.env logger settings
   probe           Probe logger IP/ports with spaced wakeup attempts
@@ -128,6 +129,19 @@ cmd_verify_broker() {
     fi
 }
 
+# SIGHUP from *inside* the container. Never `docker kill -s HUP mosquitto`:
+# Docker records every `docker kill` as a manual stop (HasBeenManuallyStopped)
+# and cancels the container's restart manager, so the broker is not brought
+# back after a crash or the next reboot.
+cmd_reload_broker() {
+    if [[ "$(docker inspect -f '{{.State.Running}}' mosquitto 2>/dev/null)" != "true" ]]; then
+        echo "mosquitto is not running — start it with: ./scripts/stack.sh up mosquitto" >&2
+        return 1
+    fi
+    docker exec mosquitto kill -HUP 1
+    echo "Sent SIGHUP to mosquitto (PID 1 in the container) — config and password file reloaded."
+}
+
 cmd_verify_metrics() {
     require_mqtt_env
     load_mqtt_topic_profile
@@ -222,6 +236,7 @@ main() {
         ps) cmd_ps "$@" ;;
         logs) cmd_logs "$@" ;;
         verify-broker) cmd_verify_broker "$@" ;;
+        reload-broker) cmd_reload_broker ;;
         verify-metrics) cmd_verify_metrics "$@" ;;
         smoke) cmd_smoke "$@" ;;
         probe) cmd_probe "$@" ;;
